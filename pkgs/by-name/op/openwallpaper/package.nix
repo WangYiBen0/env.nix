@@ -307,6 +307,11 @@ symlinkJoin {
     # `nix build .#openwallpaper.src`) can see it.
     inherit src;
 
+    # nix-update reads `pkg.goModules.outputHash` (eval.nix) to repair a Go
+    # vendor hash. A symlinkJoin has no goModules of its own, so surface the
+    # one owning the tree: without this the tool sees no Go dependency at all.
+    inherit (wpeCompile) goModules;
+
     # Upstream has no tags, so nix-update's release-feed detection cannot
     # work (--use-update-script fails with "could not find a url"): the
     # packages here are a symlinkJoin whose only src is the fetchgit tree,
