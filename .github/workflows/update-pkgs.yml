@@ -155,7 +155,23 @@ jobs:
           nupath=$(nix build --no-link --print-out-paths .#nix-update)
           nu_py=$(head -n1 "$nupath/bin/.nix-update-wrapped" | sed "s/^#!//")
           export nupath nu_py
-          export PYTHONPATH="$(echo "$nupath"/lib/python*/site-packages)${PYTHONPATH:+:$PYTHONPATH}"
+
+          # Take the whole site-packages list from the wrapper instead of
+          # guessing "$nupath/lib/python*/site-packages". That guess only
+          # covers nix-update itself, and the interpreter has no other way to
+          # see its dependencies: nix-update 1.17.0 added ast-grep-py (imported
+          # by nix_ast.py), which lives in its own store path, so importing
+          # nix_update directly died with ModuleNotFoundError for every package
+          # and aborted the run. The wrapped script carries the full
+          # addsitedir list that its shebang would normally install.
+          nu_site=$(grep -o "addsitedir(p, k), \[[^]]*\]" "$nupath/bin/.nix-update-wrapped" \
+            | head -1 | grep -o "/nix/store/[^'\"]*" | tr -d "'")
+          if [ -z "$nu_site" ]; then
+            echo "error: no site-packages paths in $nupath/bin/.nix-update-wrapped" >&2
+            exit 1
+          fi
+          export PYTHONPATH=$(printf "%s:" $nu_site)${PYTHONPATH:+$PYTHONPATH}
+          echo "nix-update PYTHONPATH: $PYTHONPATH"
 
           bash -c '
             set -e
