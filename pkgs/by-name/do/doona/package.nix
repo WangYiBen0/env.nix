@@ -20,7 +20,7 @@ let
   # NixOS module serves the UI from this directory (native_api.ui) instead
   # of the copy compiled into honk, so the two only have to agree on the
   # /ui/ routes and the API the frontend calls.
-  version = "0.1.0-rc.7";
+  version = "0.1.0-rc.8";
 
   # pnpm-workspace.yaml carries `allowBuilds`, so only esbuild's postinstall
   # is permitted; playwright's browser download never runs. Upstream pins
@@ -35,7 +35,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     owner = "Zakkaus";
     repo = "doona";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-NCte7ebJEwadL3YHQ/5yGuZdjoyW+OhSKlJldWw/Kg0=";
+    hash = "sha256-IqJlaEhStWD/+a+iiPv72pL4aoGc3RiLfSipQxg5l1w=";
   };
 
   pnpmDeps = fetchPnpmDeps {

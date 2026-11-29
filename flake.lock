@@ -62,11 +62,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795601684,
-        "narHash": "sha256-82Re0lBl8qLEPnDYKjf+p0bw5JzlVXq9O+3q0KnAagI=",
+        "lastModified": 1795767995,
+        "narHash": "sha256-ttivMJX0RaqFVnq08hWVlxAZA3wFN/1MA1ryrm3MwzA=",
         "owner": "catppuccin",
         "repo": "nix",
-        "rev": "d8561c05d09cd22d175b0cb50de634a4214a4c3e",
+        "rev": "52d3e4d6acd366265fdb19e64c660b40c5ba4ee4",
         "type": "github"
       },
       "original": {
@@ -125,11 +125,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795355210,
-        "narHash": "sha256-ZzMj/+TJl9hq+i8OQm17zINkQ3UnmR9Bj6IWg8Kc9ms=",
+        "lastModified": 1795877074,
+        "narHash": "sha256-CxUUMj7ORcnlDzxj2OpdfNpJ8UXeoOHAXPgIQE/Gesw=",
         "owner": "WangYiBen0",
         "repo": "deepseek-harnix",
-        "rev": "0e2b3579a065d62c5e82ae07a9d74deeed80c07c",
+        "rev": "6a50b7d6dd1adcc4a37df532c6786681c671ffe6",
         "type": "github"
       },
       "original": {
@@ -286,11 +286,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795748630,
-        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
+        "lastModified": 1795827905,
+        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
+        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
         "type": "github"
       },
       "original": {
@@ -312,11 +312,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795719088,
-        "narHash": "sha256-8ViGLT+2NKUr33TJjDNogJJDoqHe50iOR6R30Y/EpHM=",
+        "lastModified": 1795877546,
+        "narHash": "sha256-CvGUXTyJ4tucsrbAbMqG0sKJXE81K37PrD/A+lggvfg=",
         "owner": "JakeStanger",
         "repo": "ironbar",
-        "rev": "40f0e8d961c8d4e938dbfac1496610f00d659dcd",
+        "rev": "61d8f26dd302aa4d6b3e6fde4e7646ddff74d5e9",
         "type": "github"
       },
       "original": {
@@ -352,11 +352,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795582935,
-        "narHash": "sha256-yif75UVBA3wY6uafe0CdpbSm9CL8d2rYYNKdDYXuBIE=",
+        "lastModified": 1795852143,
+        "narHash": "sha256-V9KPVcz3r5dfV6igWF5YJoffyVZhBt6V/AnqVJ3nMk0=",
         "owner": "niri-wm",
         "repo": "niri",
-        "rev": "6072f67d9fe0f1c1182f72cc5d4f2ca5f047bf9e",
+        "rev": "0e0d706c3bb7efec978ae4d16190a1c85755dbea",
         "type": "github"
       },
       "original": {
@@ -381,11 +381,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795420353,
-        "narHash": "sha256-Ao87Pft+njjk6rc5MCRpWekU+WUI5MgZaUI/udBapbE=",
+        "lastModified": 1795765283,
+        "narHash": "sha256-TWf82dJLhbxSlfZVX6TwAn8i83/LqEGakTzGsK7J5/8=",
         "owner": "fufexan",
         "repo": "nix-gaming",
-        "rev": "980a5716bcb59b3011382df13309553f27ea2b25",
+        "rev": "dce762bfd816caec61eb3dd8485a7f00d2b9d00f",
         "type": "github"
       },
       "original": {
@@ -488,11 +488,11 @@
         "nixvim": "nixvim_2"
       },
       "locked": {
-        "lastModified": 1795640260,
-        "narHash": "sha256-ds9c2EgYPI+XJw1BIuV3MErqVqXq1BzhOd6vAXw7al4=",
+        "lastModified": 1795811609,
+        "narHash": "sha256-LaTzx/0l5bWtvV5mgPm6oG7cxztMbaMoxGZCiEFtWvI=",
         "owner": "WangYiBen0",
         "repo": "nixvim.nix",
-        "rev": "92b329e40e130dffe5f1f0118cff92ce9e3aa82d",
+        "rev": "11fb11dd50f31834fb59c6f0e05e0052f97ac3e5",
         "type": "github"
       },
       "original": {
@@ -669,11 +669,11 @@
         "spotx-bash": "spotx-bash"
       },
       "locked": {
-        "lastModified": 1795643162,
-        "narHash": "sha256-EsfaZ/UZlyC5m4LKrgKq+vJkehVK4Lc7yfkF+s+2ydY=",
+        "lastModified": 1795896495,
+        "narHash": "sha256-5uxrzo1qF98aUNsPu6HZZBROpWZo1YmFML/7voB8lWg=",
         "owner": "SpotX-Official",
         "repo": "SpotX-Nix",
-        "rev": "8609f38c68d05830f211b4b52f267707e6c6826c",
+        "rev": "b4eb80a277ca73f4cab4ea8e47e77a95549c2d4c",
         "type": "github"
       },
       "original": {
@@ -685,11 +685,11 @@
     "spotx-bash": {
       "flake": false,
       "locked": {
-        "lastModified": 1795624376,
-        "narHash": "sha256-UxR7KDuBeXbsfpxLdrCGHHtObE8Pn9zidtjsj+agdpk=",
+        "lastModified": 1795894428,
+        "narHash": "sha256-6KptdBP+Km68F6+Mg+/vInOsHq1bvd/zqlflWgSU72w=",
         "owner": "SpotX-Official",
         "repo": "SpotX-Bash",
-        "rev": "6416a8b7d8b7601933836c59360a2a5e1e1db12c",
+        "rev": "c15f79f705c463b8c7656731b42379019ebaffe8",
         "type": "github"
       },
       "original": {
