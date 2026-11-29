@@ -76,9 +76,17 @@ jobs:
                 file = srcFile pkgs.${name};
               in
               builtins.substring (builtins.stringLength outPath + 1) (builtins.stringLength file - builtins.stringLength outPath - 1) file;
+            # A package marked `meta.broken` cannot be built on purpose, so
+            # listing it only makes the checking loop fail with "nix build
+            # failed ... without a hash mismatch" and log a warning every run.
+            # lib.meta.availableOn does not consult `broken`, hence the
+            # explicit check.
+            buildable = name: !(pkgs.${name}.meta.broken or false);
           in
           builtins.concatStringsSep "\n" (
-            builtins.map (name: "${name}	${relFile name}") (builtins.filter isLocal (builtins.attrNames pkgs))
+            builtins.map (name: "${name}	${relFile name}") (
+              builtins.filter (name: isLocal name && buildable name) (builtins.attrNames pkgs)
+            )
           )
           EOF
 
@@ -310,7 +318,7 @@ jobs:
         if: steps.lock.outputs.updated == 'true' || steps.pkgs.outputs.updated != ''
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ vars.APP_ID }}
+          client-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
       # `main` is protected, so a push to it is rejected: the bot publishes its
