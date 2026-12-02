@@ -44,20 +44,40 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoDepsName = "cele-mod";
   cargoHash = "sha256-a1f5064sRMUq+8wdw5q+8eBFFMgiV5wzWp218u7NGKc=";
 
-  # Point the dependency snapshot at the frontend subdirectory directly
-  # instead of using `sourceRoot`. `sourceRoot` is resolved against the
-  # *unpacked archive's* top-level directory, while the string here is built
-  # from `src.name` (the store path suffix, always "...-source") — the two
-  # only agree when the unpacker names the tree after the store path. On the
-  # update bot they did not and every run died with
-  #   chmod: cannot access 'source/src/celemod-ui': No such file or directory
-  # in the pnpm-deps derivation. Passing the subdirectory as `src` lets Nix
-  # resolve it at evaluation time, which upstream's own flake does too
-  # (nix/tools.nix: `celemodUiDeps (src + "/src/celemod-ui")`).
+  # The pnpm lockfile lives in src/celemod-ui, not at the repository root,
+  # so the dependency snapshot must be taken from that subdirectory.
+  # Two spellings that look right do not work:
+  #
+  #   sourceRoot = "${src.name}/src/celemod-ui"
+  #     is resolved against the *unpacked* tree, but src.name is the store
+  #     path suffix (always "source"), not the directory the archive unpacks
+  #     to. It only agrees locally; the bot died with
+  #       chmod: cannot access 'source/src/celemod-ui': No such file or directory
+  #
+  #   src = "${src}/src/celemod-ui"
+  #     is a string, which stdenv passes to unpackFile; that only handles
+  #     archives and refuses a directory. Upstream's
+  #     src + "/src/celemod-ui" works only because their src is a path, which
+  #     stdenv copies instead of unpacking.
+  #
+  # Instead, unpack the repository normally and keep just the frontend
+  # directory. fetchPnpmDeps forwards unknown arguments to mkDerivation, so
+  # postUnpack is enough; dontUnpack cannot be used here because it makes
+  # stdenv skip unpackPhase entirely.
   pnpmDeps = fetchPnpmDeps {
     pname = "${finalAttrs.pname}-ui-deps";
-    inherit (finalAttrs) version;
-    src = "${finalAttrs.src}/src/celemod-ui";
+    inherit (finalAttrs) version src;
+    postUnpack = ''
+      runHook prePostUnpack
+      # sourceRoot is the directory the archive unpacked to.
+      mv "$sourceRoot" repo
+      mkdir frontend
+      cp -a repo/src/celemod-ui/. frontend/
+      # stdenv cd's into sourceRoot once unpackPhase returns, and every
+      # later phase starts there, so point it at the extracted tree.
+      sourceRoot=$PWD/frontend
+      runHook postPostUnpack
+    '';
     fetcherVersion = 4;
     hash = "sha256-425ZsZww7FCOhXvBiVzpbO8zFBQc3wzJkQNd2q/gmRc=";
   };
