@@ -69,12 +69,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
     inherit (finalAttrs) version src;
     postUnpack = ''
       runHook prePostUnpack
-      # sourceRoot is the directory the archive unpacked to.
-      mv "$sourceRoot" repo
-      mkdir frontend
-      cp -a repo/src/celemod-ui/. frontend/
-      # stdenv cd's into sourceRoot once unpackPhase returns, and every
-      # later phase starts there, so point it at the extracted tree.
+      # postUnpack runs before stdenv cd's into sourceRoot, so work from
+      # the absolute path and only retarget sourceRoot for the phases
+      # that follow.
+      unpacked=$PWD/$sourceRoot
+      mv $unpacked $PWD/repo
+      mkdir $PWD/frontend
+      cp -a $PWD/repo/src/celemod-ui/. $PWD/frontend/
       sourceRoot=$PWD/frontend
       runHook postPostUnpack
     '';
