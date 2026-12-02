@@ -69,13 +69,19 @@ rustPlatform.buildRustPackage (finalAttrs: {
     inherit (finalAttrs) version src;
     postUnpack = ''
       runHook prePostUnpack
-      # postUnpack runs before stdenv cd's into sourceRoot, so work from
-      # the absolute path and only retarget sourceRoot for the phases
-      # that follow.
-      unpacked=$PWD/$sourceRoot
-      mv $unpacked $PWD/repo
-      mkdir $PWD/frontend
-      cp -a $PWD/repo/src/celemod-ui/. $PWD/frontend/
+      echo DIAG_PWD="$PWD" DIAG_SRC="$sourceRoot" >&2
+      echo DIAG_TOPLEVEL: >&2
+      ls -a "$PWD/$sourceRoot" >&2 || true
+      mv "$PWD/$sourceRoot" "$PWD/repo"
+      echo DIAG_AFTER_MV: >&2
+      ls -a "$PWD/repo" >&2 || true
+      if [ ! -d "$PWD/repo/src/celemod-ui" ]; then
+        echo DIAG_NO_FRONTEND >&2
+        find "$PWD/repo" -maxdepth 2 >&2 | head -40
+        exit 1
+      fi
+      mkdir "$PWD/frontend"
+      cp -a "$PWD/repo/src/celemod-ui/." "$PWD/frontend/"
       sourceRoot=$PWD/frontend
       runHook postPostUnpack
     '';
