@@ -44,9 +44,20 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoDepsName = "cele-mod";
   cargoHash = "sha256-a1f5064sRMUq+8wdw5q+8eBFFMgiV5wzWp218u7NGKc=";
 
+  # Point the dependency snapshot at the frontend subdirectory directly
+  # instead of using `sourceRoot`. `sourceRoot` is resolved against the
+  # *unpacked archive's* top-level directory, while the string here is built
+  # from `src.name` (the store path suffix, always "...-source") — the two
+  # only agree when the unpacker names the tree after the store path. On the
+  # update bot they did not and every run died with
+  #   chmod: cannot access 'source/src/celemod-ui': No such file or directory
+  # in the pnpm-deps derivation. Passing the subdirectory as `src` lets Nix
+  # resolve it at evaluation time, which upstream's own flake does too
+  # (nix/tools.nix: `celemodUiDeps (src + "/src/celemod-ui")`).
   pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs) pname version src;
-    sourceRoot = "${finalAttrs.src.name}/src/celemod-ui";
+    pname = "${finalAttrs.pname}-ui-deps";
+    inherit (finalAttrs) version;
+    src = "${finalAttrs.src}/src/celemod-ui";
     fetcherVersion = 4;
     hash = "sha256-425ZsZww7FCOhXvBiVzpbO8zFBQc3wzJkQNd2q/gmRc=";
   };
