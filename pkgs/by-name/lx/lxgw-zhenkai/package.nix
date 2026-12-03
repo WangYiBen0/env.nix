@@ -12,7 +12,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/lxgw/LxgwZhenKai/releases/download/v${finalAttrs.version}/LXGWZhenKaiSlabGB-Regular.ttf";
-    hash = "sha256-PO8Ef7GM7uUnDJbKH0Qub7hoRf2mYf512RIwGpm/zVs=";
+    hash = "sha256-AID3TZhvXyMrrZgVyUf6aJFu3PF8P/uvai9yAhMSA0w=";
   };
 
   dontUnpack = true;

@@ -12,16 +12,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "miyu";
-  version = "0.7.4";
+  version = "2026.11.0-rc.10";
 
   src = fetchFromGitHub {
     owner = "SHORiN-KiWATA";
     repo = "Miyu";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-l6bxYQeQivgleCagk2WQg9P5exVJv73e0C3v2JQTztA=";
+    hash = "sha256-XM08NgFPI+C2gVl0OZFeNdsDdfP9VswJYXOlyxrGMWo=";
   };
 
-  cargoHash = "sha256-cEjBtE10L+wEi6yAaPnIDZ8+Fa5nRxJk9YQpF02AVWE=";
+  cargoHash = "sha256-y5TNe9rBhXbabMDsWhmyEfmxPi0Bm12W3iL9pFLZ8CQ=";
 
   nativeBuildInputs = [ pkg-config ];
   buildInputs = [
