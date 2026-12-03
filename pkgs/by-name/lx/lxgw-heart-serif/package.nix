@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   version = "1.011";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/LxgwHeartSerif/releases/download/v1.011/LXGWHeartSerif.ttf";
+    url = "https://github.com/lxgw/LxgwHeartSerif/releases/download/v${finalAttrs.version}/LXGWHeartSerif.ttf";
     hash = "sha256-wxrRWxs+7mM/90rD17ZECnO+coalCK0ZD/u1SzzWHDE=";
   };
 

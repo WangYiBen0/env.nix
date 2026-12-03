@@ -6,7 +6,7 @@
   stdenvNoCC,
 }:
 
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation {
   pname = "lxgw-neo-zhi-song-screen-full";
   version = "26.11.11";
 
@@ -33,4 +33,4 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       message = "Upstream repository is archived and no longer maintained";
     };
   };
-})
+}

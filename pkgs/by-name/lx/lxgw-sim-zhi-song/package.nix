@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   version = "1.103";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/SimXiZhi/releases/download/v1.103/SimZhiSong.ttf";
+    url = "https://github.com/lxgw/SimXiZhi/releases/download/v${finalAttrs.version}/SimZhiSong.ttf";
     hash = "sha256-Q/l68d9ck8RVDZlJrIXuurdhsXUH7NRrArU3aCtuaxM=";
   };
 

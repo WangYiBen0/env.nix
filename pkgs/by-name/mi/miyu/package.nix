@@ -15,8 +15,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   version = "2026.11.0-rc.10";
 
   src = fetchFromGitHub {
-    owner = "SHORiN-KiWATA";
-    repo = "Miyu";
+    owner = "miyu-agent";
+    repo = "miyu";
     rev = "v${finalAttrs.version}";
     hash = "sha256-XM08NgFPI+C2gVl0OZFeNdsDdfP9VswJYXOlyxrGMWo=";
   };
@@ -49,7 +49,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = with lib; {
     description = "Command-line AI assistant with TUI diff display";
-    homepage = "https://github.com/SHORiN-KiWATA/Miyu";
+    homepage = "https://github.com/miyu-agent/miyu";
     license = licenses.mit;
     platforms = lib.platforms.linux;
     mainProgram = "miyu";

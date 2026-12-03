@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   version = "1.003";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/B5XiZhi/releases/download/v1.003/B5XiHei.ttf";
+    url = "https://github.com/lxgw/B5XiZhi/releases/download/v${finalAttrs.version}/B5XiHei.ttf";
     hash = "sha256-6+78rPnY4eMu1Q3tWFrTG1a6rne+MIUERgukZdpo3II=";
   };
 

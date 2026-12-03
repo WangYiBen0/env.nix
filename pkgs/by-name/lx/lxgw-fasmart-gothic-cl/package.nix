@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   version = "1.201";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/LxgwFasmartGothic/releases/download/v1.201/LXGWFasmartGothicCL.ttf";
+    url = "https://github.com/lxgw/LxgwFasmartGothic/releases/download/v${finalAttrs.version}/LXGWFasmartGothicCL.ttf";
     hash = "sha256-/wKE1aYre/DfarCffcqzjMK/ilvQO3BcotNjxqd+6MA=";
   };
 

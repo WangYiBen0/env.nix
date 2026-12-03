@@ -6,7 +6,7 @@
   stdenvNoCC,
 }:
 
-stdenvNoCC.mkDerivation (finalAttrs: {
+stdenvNoCC.mkDerivation {
   pname = "lxgw-neo-xi-hei-code";
   version = "26.11.10";
 
@@ -33,4 +33,4 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       message = "Upstream repository is archived and no longer maintained";
     };
   };
-})
+}

@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   version = "1.000";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/Fanmei/releases/download/v1.000/Fanmei-Ming.ttf";
+    url = "https://github.com/lxgw/Fanmei/releases/download/v${finalAttrs.version}/Fanmei-Ming.ttf";
     hash = "sha256-cB4KYwhE26CIZBSvLQy3XUDA81ACHmACDUmzoWGp620=";
   };
 
