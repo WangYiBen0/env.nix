@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * LXGW 975 Hei (霞鹜 975 黑), a Chinese sans-serif font family
-#   * Released as a release asset from https://github.com/lxgw/975Hei/releases/tag/v26.06.20
-#   * TTF file(s) installed: LXGW975HeiSC-200W.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-975-hei";
@@ -20,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGW975HeiSC-200W.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGW975HeiSC-200W.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * LXGW Neo XiHei (霞鹜新溪黑), a Chinese sans-serif font derived from IPAex Gothic
-#   * Released as a release asset from https://github.com/lxgw/LxgwNeoXiHei/releases/tag/v${finalAttrs.version}
-#   * TTF file installed: NeoXiHei-Regular.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-neo-xi-hei";
@@ -20,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/NeoXiHei-Regular.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src NeoXiHei-Regular.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

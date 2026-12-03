@@ -1,20 +1,12 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
 
-# Upstream packaging contract:
-#   * B5 XiHei (B5溪黑), a Chinese sans-serif font
-#   * Repository lxgw/B5XiZhi publishes several TTFs per release and this
-#     package installs exactly one of them; the package name describes the
-#     font file, not the repository.
-#   * The tag is v1.003 and the asset name carries no version of its own, so
-#     both are written out here rather than derived from `version`.
-#   * Deprecated: upstream repository is archived and no longer maintained.
-
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-b5-xihei";
   version = "1.003";
 
@@ -24,14 +16,10 @@ stdenvNoCC.mkDerivation {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/B5XiHei.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src B5XiHei.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 
@@ -40,11 +28,9 @@ stdenvNoCC.mkDerivation {
     homepage = "https://github.com/lxgw/B5XiZhi";
     license = lib.licenses.ipa;
     platforms = lib.platforms.all;
-    # nixpkgs' meta.problems values are records carrying a message
-    # (pkgs/stdenv/generic/problems.nix); a bare boolean makes any access to
-    # meta.problems throw.
+    # Upstream repository is archived and no longer maintained.
     problems.deprecated = {
       message = "Upstream repository is archived and no longer maintained";
     };
   };
-}
+})

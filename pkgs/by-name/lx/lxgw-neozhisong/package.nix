@@ -1,6 +1,7 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
@@ -15,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWNeoZhiSong.ttf
-
-    runHook postInstall
-  '';
+  # installFonts works on the build directory, so stage the downloaded TTF
+  # under its final name first.
+  postPatch = "cp $src LXGWNeoZhiSong.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

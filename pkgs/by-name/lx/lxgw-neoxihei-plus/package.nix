@@ -1,6 +1,7 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
@@ -15,21 +16,14 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWNeoXiHeiPlus.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGWNeoXiHeiPlus.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 
   meta = {
-    # nixpkgs ships the plain LXGW Neo XiHei; this one is the "+" build, whose
-    # glyph set fills in CJK Extension A so the coverage reaches GB 18030-2022
-    # implementation level 2. Same family look, more characters.
     description = "LXGW Neo XiHei Plus (霞鹜新晰黑＋), a Chinese sans-serif with CJK Extension A filled in";
     homepage = "https://github.com/lxgw/LxgwNeoXiHei";
     license = lib.licenses.ipa;
