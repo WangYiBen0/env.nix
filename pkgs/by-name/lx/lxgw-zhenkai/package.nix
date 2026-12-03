@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-zhenkai";
-  version = "0.827";
+  version = "0.828";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/LxgwZhenKai/releases/download/v$version}/LXGWZhenKaiSlabGB-Regular.ttf";
-    hash = "sha256-v06ow5tReERpAgEgElcV0wdRNyM/4ze10Kcyf538A70=";
+    url = "https://github.com/lxgw/LxgwZhenKai/releases/download/v${finalAttrs.version}/LXGWZhenKaiSlabGB-Regular.ttf";
+    hash = "sha256-PO8Ef7GM7uUnDJbKH0Qub7hoRf2mYf512RIwGpm/zVs=";
   };
 
   dontUnpack = true;
