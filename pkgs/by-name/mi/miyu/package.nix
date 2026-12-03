@@ -39,7 +39,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # nix-update-script expands to a nested nix-update invocation, so the flag
   # belongs here: the bot's outer command line cannot reach that inner run.
   passthru.updateScript = nix-update-script {
-    extraArgs = [ "--version" "unstable" ];
+    extraArgs = [
+      "--version"
+      "unstable"
+    ];
   };
 
   meta = with lib; {
