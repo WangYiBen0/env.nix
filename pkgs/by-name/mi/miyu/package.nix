@@ -7,6 +7,7 @@
   alsa-lib,
   openssl,
   sqlite,
+  zstd,
 }:
 
 rustPlatform.buildRustPackage (finalAttrs: {
@@ -27,6 +28,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     alsa-lib
     openssl
     sqlite
+    zstd
   ];
 
   # The test suite expects to reach live LLM endpoints.
