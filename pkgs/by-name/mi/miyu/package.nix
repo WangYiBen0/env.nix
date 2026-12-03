@@ -32,7 +32,15 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # The test suite expects to reach live LLM endpoints.
   doCheck = false;
 
-  passthru.updateScript = nix-update-script { };
+  # Upstream's newest tag is a release candidate (v2026.11.0-rc.10), and
+  # nix-update rejects pre-releases unless told otherwise:
+  #   VersionError: Found an unstable version v2026.11.0-rc.10, which is being
+  #   ignored. To update to unstable version, please use '--version=unstable'
+  # nix-update-script expands to a nested nix-update invocation, so the flag
+  # belongs here: the bot's outer command line cannot reach that inner run.
+  passthru.updateScript = nix-update-script {
+    extraArgs = [ "--version" "unstable" ];
+  };
 
   meta = with lib; {
     description = "Command-line AI assistant with TUI diff display";
