@@ -17,7 +17,7 @@
 }:
 
 # Disable the frontend build that `cargo tauri build` would trigger via
-# `beforeBuildCommand`; the UI is built beforehand in src/celemod-ui.
+# `beforeBuildCommand`; the UI is built beforehand by preBuild below.
 let
   tauriOverrides = builtins.toFile "tauri-overrides.json" (
     builtins.toJSON {
@@ -42,7 +42,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoRoot = ".";
   buildAndTestSubdir = "src-tauri";
   cargoDepsName = "cele-mod";
-  cargoHash = "sha256-a1f5064sRMUq+8wdw5q+8eBFFMgiV5wzWp218u7NGKc=";
+  cargoHash = "sha256-wP/KFFlfns6V5nQPOT2fRQP5UCWLdeXvAzQ2KJCANx0=";
 
   # v1.4.0 moved the frontend from src/celemod-ui/ up to the repository root:
   # package.json, pnpm-lock.yaml and pnpm-workspace.yaml now sit next to
@@ -80,7 +80,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   preBuild = ''
-    pnpm --dir src/celemod-ui build
+    pnpm run build
   '';
 
   # The cargo tests drive the tauri GUI.
