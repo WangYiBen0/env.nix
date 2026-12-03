@@ -21,7 +21,14 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   postPatch = "cp $src LXGWSeal-Regular.ttf";
   nativeBuildInputs = [ installFonts ];
 
-  passthru.updateScript = nix-update-script { };
+  # Every published tag is \`v0.001-alpha.N.M\`, and nix-update rejects
+  # pre-releases unless told to accept them.
+  passthru.updateScript = nix-update-script {
+    extraArgs = [
+      "--version"
+      "unstable"
+    ];
+  };
 
   meta = {
     description = "LXGW Seal (霞鹜篆书), a Chinese seal-script font";
