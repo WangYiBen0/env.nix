@@ -28,13 +28,13 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cele-mod";
-  version = "1.3.1";
+  version = "1.4.0";
 
   src = fetchFromGitHub {
     owner = "std-microblock";
     repo = "CeleMod";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-qYDA8kdb6ixWFtAFJWX73PPe6AqCEJLbFg7bW++KgLM=";
+    hash = "sha256-+JFYmfH9AM1UDh3km7bl9jvK6kq8qJZlBjY8nRj1ik8=";
   };
 
   # The Cargo.toml/Cargo.lock of the tauri workspace live in the repo root;
@@ -44,48 +44,19 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoDepsName = "cele-mod";
   cargoHash = "sha256-a1f5064sRMUq+8wdw5q+8eBFFMgiV5wzWp218u7NGKc=";
 
-  # The pnpm lockfile lives in src/celemod-ui, not at the repository root,
-  # so the dependency snapshot must be taken from that subdirectory.
-  # Two spellings that look right do not work:
-  #
-  #   sourceRoot = "${src.name}/src/celemod-ui"
-  #     is resolved against the *unpacked* tree, but src.name is the store
-  #     path suffix (always "source"), not the directory the archive unpacks
-  #     to. It only agrees locally; the bot died with
-  #       chmod: cannot access 'source/src/celemod-ui': No such file or directory
-  #
-  #   src = "${src}/src/celemod-ui"
-  #     is a string, which stdenv passes to unpackFile; that only handles
-  #     archives and refuses a directory. Upstream's
-  #     src + "/src/celemod-ui" works only because their src is a path, which
-  #     stdenv copies instead of unpacking.
-  #
-  # Instead, unpack the repository normally and keep just the frontend
-  # directory. fetchPnpmDeps forwards unknown arguments to mkDerivation, so
-  # postUnpack is enough; dontUnpack cannot be used here because it makes
-  # stdenv skip unpackPhase entirely.
+  # v1.4.0 moved the frontend from src/celemod-ui/ up to the repository root:
+  # package.json, pnpm-lock.yaml and pnpm-workspace.yaml now sit next to
+  # Cargo.toml. That also means the dependency snapshot no longer needs a
+  # subdirectory, so none of the path juggling this package used to do is
+  # required any more.
   pnpmDeps = fetchPnpmDeps {
     pname = "${finalAttrs.pname}-ui-deps";
     inherit (finalAttrs) version src;
-    postUnpack = ''
-      runHook prePostUnpack
-      mv "$PWD/$sourceRoot" "$PWD/repo"
-      if [ ! -d "$PWD/repo/src/celemod-ui" ]; then
-        # One line on purpose: nix prints only the last ~20 stderr lines.
-        ls -A "$PWD/repo" | tr '\n' ' ' | cut -c1-200 >&2
-        echo "DIAG src=$src" >&2
-        exit 1
-      fi
-      mkdir "$PWD/frontend"
-      cp -a "$PWD/repo/src/celemod-ui/." "$PWD/frontend/"
-      sourceRoot=$PWD/frontend
-      runHook postPostUnpack
-    '';
     fetcherVersion = 4;
-    hash = "sha256-425ZsZww7FCOhXvBiVzpbO8zFBQc3wzJkQNd2q/gmRc=";
+    hash = "sha256-ue2W+/CSQBgat8pAeS/8+/xYHQrj/ZBG1lWB9YpuyzY=";
   };
 
-  pnpmRoot = "src/celemod-ui";
+  pnpmRoot = ".";
 
   nativeBuildInputs = [
     cargo-tauri.hook
