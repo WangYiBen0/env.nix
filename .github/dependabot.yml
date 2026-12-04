@@ -1,0 +1,23 @@
+# Dependabot owns the action pins; the daily "Update pkgs" bot owns the
+# package versions. The split matters because .github/workflows/actions.lock
+# is generated: Dependabot is the only thing that rewrites a workflow uses:
+# line *and* the matching lockfile entry in one pull request, so letting it do
+# the bump is what keeps the two from drifting apart.
+# See https://gh.io/actions-lockfile
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      # Weekly rather than daily: actions rarely move, and every bump is
+      # "this is the code my workflows now run" and deserves a look.
+      interval: "weekly"
+    # One pull request for all of them. Separately, each bump invalidates
+    # actions.lock for the others and they conflict.
+    groups:
+      actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"
+    open-pull-requests-limit: 1
