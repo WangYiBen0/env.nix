@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-zhisong";
-  version = "1.003";
+  version = "1.002";
 
   src = fetchurl {
     url = "https://github.com/lxgw/LxgwZhiSong/releases/download/v${finalAttrs.version}/LXGWZhiSongCL.ttf";
-    hash = "sha256-lOBzRMLKHN1EqKeP2TonBETzLdfr/GN6hyYfM1Xd0og=";
+    hash = "sha256-YiOPJTq21Ys4CCpcdbYJQJ0FwU9XNyB8lO0uTMAjgSs=";
   };
 
   dontUnpack = true;

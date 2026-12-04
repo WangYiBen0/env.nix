@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-b5-xihei";
-  version = "1.003";
+  version = "1.002";
 
   src = fetchurl {
     url = "https://github.com/lxgw/B5XiZhi/releases/download/v${finalAttrs.version}/B5XiHei.ttf";
-    hash = "sha256-6+78rPnY4eMu1Q3tWFrTG1a6rne+MIUERgukZdpo3II=";
+    hash = "sha256-oczuJbiNdKbrPZrFBoa7dtxC6oGR0+JZL/K+Dx/ibnk=";
   };
 
   dontUnpack = true;
