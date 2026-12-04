@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * LXGW Seal (霞鹜篆书), a Chinese seal-script font
-#   * Released as a release asset from https://github.com/lxgw/LxgwSeal/releases/tag/v${finalAttrs.version}
-#   * TTF file(s) installed: LXGWSeal-Regular.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-seal";
@@ -20,22 +16,15 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGWSeal-Regular.ttf";
+  nativeBuildInputs = [ installFonts ];
 
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWSeal-Regular.ttf
-
-    runHook postInstall
-  '';
-
-  # Every published tag is `v0.001-alpha.N.M`, and nix-update rejects
-  # pre-release tags unless told to accept them ("Found an unstable version
-  # v0.001-alpha.10.8, which is being ignored"). The flag has to be here
-  # rather than on the bot's command line: --use-update-script runs this
-  # script and then re-detects the version itself, so a failure inside it
-  # aborts the package just the same.
+  # Every published tag is \`v0.001-alpha.N.M\`, and nix-update rejects
+  # pre-releases unless told to accept them.
   passthru.updateScript = nix-update-script {
+    # TODO: drop --version unstable once the first non-prerelease tag exists.
     extraArgs = [
       "--version"
       "unstable"

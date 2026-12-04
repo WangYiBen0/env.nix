@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * Yozai (霞鹜宋), a Chinese serif font
-#   * Released as a release asset from https://github.com/lxgw/yozai-font/releases/tag/v${finalAttrs.version}
-#   * TTF file(s) installed: Yozai-Regular.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-yozai";
@@ -20,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/Yozai-Regular.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src Yozai-Regular.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

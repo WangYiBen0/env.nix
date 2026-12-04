@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * Pengli WenKai (鹏丽文楷), a Chinese kai-style font
-#   * Released as a release asset from https://github.com/lxgw/Pengli/releases/tag/v${finalAttrs.version}
-#   * TTF file(s) installed: PengliWenKai-Regular.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-pengli-wenkai";
@@ -20,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/PengliWenKai-Regular.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src PengliWenKai-Regular.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

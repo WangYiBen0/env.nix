@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * LXGW XiHei (霞鹜溪黑), a Chinese sans-serif font
-#   * Released as a release asset from https://github.com/lxgw/LxgwXiHei/releases/tag/v${finalAttrs.version}
-#   * TTF file(s) installed: LXGWXiHeiCL.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-xihei";
@@ -20,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWXiHeiCL.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGWXiHeiCL.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

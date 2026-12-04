@@ -1,14 +1,10 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
-
-# Upstream packaging contract:
-#   * LXGW ZhiSong (霞鹜紫宸宋), a Chinese serif font
-#   * Released as a release asset from https://github.com/lxgw/LxgwZhiSong/releases/tag/v${finalAttrs.version}
-#   * TTF file(s) installed: LXGWZhiSongCL.ttf
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-zhisong";
@@ -20,14 +16,10 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWZhiSongCL.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGWZhiSongCL.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

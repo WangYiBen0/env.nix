@@ -1,37 +1,25 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
 
-# Upstream packaging contract:
-#   * LXGW Heart Serif (霞鹜文楷心宋), a Chinese serif font
-#   * Repository lxgw/LxgwHeartSerif publishes several TTFs per release and this
-#     package installs exactly one of them; the package name describes the
-#     font file, not the repository.
-#   * The tag is v1.011 and the asset name carries no version of its own, so
-#     both are written out here rather than derived from `version`.
-#   * Deprecated: upstream repository is archived and no longer maintained.
-
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-heart-serif-cl";
   version = "1.011";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/LxgwHeartSerif/releases/download/v1.011/LXGWHeartSerifCL.ttf";
+    url = "https://github.com/lxgw/LxgwHeartSerif/releases/download/v${finalAttrs.version}/LXGWHeartSerifCL.ttf";
     hash = "sha256-qdUEaVmEngsiKIyr6EfbDGQ+nk8zEDKmac9pxbWTJOE=";
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWHeartSerifCL.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGWHeartSerifCL.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 
@@ -40,11 +28,9 @@ stdenvNoCC.mkDerivation {
     homepage = "https://github.com/lxgw/LxgwHeartSerif";
     license = lib.licenses.ipa;
     platforms = lib.platforms.all;
-    # nixpkgs' meta.problems values are records carrying a message
-    # (pkgs/stdenv/generic/problems.nix); a bare boolean makes any access to
-    # meta.problems throw.
+    # Upstream repository is archived and no longer maintained.
     problems.deprecated = {
       message = "Upstream repository is archived and no longer maintained";
     };
   };
-}
+})

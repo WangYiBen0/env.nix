@@ -1,33 +1,25 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
 
-# Upstream packaging contract:
-#   * LXGW Marker Gothic KR (霞鹜文楷 仿手写 KR), Korean variant
-#   * Released as a release asset from https://github.com/lxgw/LxgwMarkerGothicKR/releases/tag/v${finalAttrs.version}
-#   * TTF file(s) installed: LXGWMarkerGothicKR-Regular.ttf
-
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-marker-gothic-kr";
-  version = "1.001-fix.1";
+  version = "1.002";
 
   src = fetchurl {
     url = "https://github.com/lxgw/LxgwMarkerGothicKR/releases/download/v${finalAttrs.version}/LXGWMarkerGothicKR-Regular.ttf";
-    hash = "sha256-DnX0Z96cMhgqL+jHY/zKreW1YJ1DoX79ZlOv8+LS1W0=";
+    hash = "sha256-T/gPNLFnn9SoTq6dyq/10YFZmkap0nvmZbpdtUxImBA=";
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/LXGWMarkerGothicKR-Regular.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src LXGWMarkerGothicKR-Regular.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 

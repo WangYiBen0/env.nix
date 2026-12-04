@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.ref_name }}
@@ -34,7 +34,7 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Set up Cachix
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18.0.0
         with:
           name: w1ngd1nga5ter
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
@@ -316,7 +316,7 @@ jobs:
       - name: Generate GitHub App Token
         id: app-token
         if: steps.lock.outputs.updated == 'true' || steps.pkgs.outputs.updated != ''
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}

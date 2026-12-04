@@ -66,7 +66,7 @@ let
   # Linux (.deb) release.  Upstream bundles its own OpenSSL 1.1, Qt 5.15, GTK 3
   # and ICU 63; those copies are kept as built (the same choice Flathub makes),
   # so no legacy OpenSSL has to be compiled here.
-  version = "9.0.0.261125002";
+  version = "9.0.0.261201001";
   arch = if stdenv.hostPlatform.isAarch64 then "arm64" else "amd64";
   linuxSrc = fetchurl {
     url = "https://dtapp-pub.dingtalk.com/dingtalk-desktop/xc_dingtalk_update/linux_deb/Release/com.alibabainc.dingtalk_${version}_${arch}.deb";
@@ -74,9 +74,9 @@ let
     # were prefetched from the explicit release URLs.
     hash =
       if stdenv.hostPlatform.isAarch64 then
-        "sha256-v+WqJME9JfRDhvFj9B1j4R4mqg31BJY5BSTGHJ4zJgI="
+        "sha256-irA+bmJLIzIQsNloVOG4kU2kxKOv9EVXMq0ck49lmBE="
       else
-        "sha256-yqyxaKYzDUlIrmTMobgPhknTNhbzyjdagOELmsccQYY=";
+        "sha256-tjuLR9EzbYPTAJXi3dn95RCL2cYDUTqEdFYByoMqr50=";
   };
 
   # macOS release: a universal .dmg wrapping DingTalkInstaller.pkg.

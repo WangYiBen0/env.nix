@@ -27,6 +27,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     # Every upstream release is marked as a prerelease ("technical preview"),
     # so the default stable strategy always raises VersionError; track the
     # newest release explicitly.
+    # TODO: drop --version unstable once the first stable release exists.
     extraArgs = [
       "--version"
       "unstable"

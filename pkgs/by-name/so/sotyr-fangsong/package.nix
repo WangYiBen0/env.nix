@@ -28,6 +28,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   passthru.updateScript = nix-update-script {
     # Every tag is a -beta pre-release, so the default stable strategy finds
     # nothing to update to.
+    # TODO: drop --version unstable once the first stable release exists.
     extraArgs = [
       "--version"
       "unstable"

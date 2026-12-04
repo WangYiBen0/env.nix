@@ -17,7 +17,7 @@
 }:
 
 # Disable the frontend build that `cargo tauri build` would trigger via
-# `beforeBuildCommand`; the UI is built beforehand in src/celemod-ui.
+# `beforeBuildCommand`; the UI is built beforehand by preBuild below.
 let
   tauriOverrides = builtins.toFile "tauri-overrides.json" (
     builtins.toJSON {
@@ -28,13 +28,13 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cele-mod";
-  version = "1.3.1";
+  version = "1.4.0";
 
   src = fetchFromGitHub {
     owner = "std-microblock";
     repo = "CeleMod";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-qYDA8kdb6ixWFtAFJWX73PPe6AqCEJLbFg7bW++KgLM=";
+    hash = "sha256-+JFYmfH9AM1UDh3km7bl9jvK6kq8qJZlBjY8nRj1ik8=";
   };
 
   # The Cargo.toml/Cargo.lock of the tauri workspace live in the repo root;
@@ -42,16 +42,21 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoRoot = ".";
   buildAndTestSubdir = "src-tauri";
   cargoDepsName = "cele-mod";
-  cargoHash = "sha256-a1f5064sRMUq+8wdw5q+8eBFFMgiV5wzWp218u7NGKc=";
+  cargoHash = "sha256-wP/KFFlfns6V5nQPOT2fRQP5UCWLdeXvAzQ2KJCANx0=";
 
+  # v1.4.0 moved the frontend from src/celemod-ui/ up to the repository root:
+  # package.json, pnpm-lock.yaml and pnpm-workspace.yaml now sit next to
+  # Cargo.toml. That also means the dependency snapshot no longer needs a
+  # subdirectory, so none of the path juggling this package used to do is
+  # required any more.
   pnpmDeps = fetchPnpmDeps {
-    inherit (finalAttrs) pname version src;
-    sourceRoot = "${finalAttrs.src.name}/src/celemod-ui";
+    pname = "${finalAttrs.pname}-ui-deps";
+    inherit (finalAttrs) version src;
     fetcherVersion = 4;
-    hash = "sha256-425ZsZww7FCOhXvBiVzpbO8zFBQc3wzJkQNd2q/gmRc=";
+    hash = "sha256-ue2W+/CSQBgat8pAeS/8+/xYHQrj/ZBG1lWB9YpuyzY=";
   };
 
-  pnpmRoot = "src/celemod-ui";
+  pnpmRoot = ".";
 
   nativeBuildInputs = [
     cargo-tauri.hook
@@ -75,7 +80,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   ];
 
   preBuild = ''
-    pnpm --dir src/celemod-ui build
+    pnpm run build
   '';
 
   # The cargo tests drive the tauri GUI.

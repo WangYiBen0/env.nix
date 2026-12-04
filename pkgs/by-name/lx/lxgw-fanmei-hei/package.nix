@@ -1,37 +1,25 @@
 {
   lib,
   fetchurl,
+  installFonts,
   nix-update-script,
   stdenvNoCC,
 }:
 
-# Upstream packaging contract:
-#   * Fanmei (梵米), a Chinese sans-serif font
-#   * Repository lxgw/Fanmei publishes several TTFs per release and this
-#     package installs exactly one of them; the package name describes the
-#     font file, not the repository.
-#   * The tag is v1.000 and the asset name carries no version of its own, so
-#     both are written out here rather than derived from `version`.
-#   * Deprecated: upstream repository is archived and no longer maintained.
-
-stdenvNoCC.mkDerivation {
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-fanmei-hei";
   version = "1.000";
 
   src = fetchurl {
-    url = "https://github.com/lxgw/Fanmei/releases/download/v1.000/Fanmei-Hei.ttf";
+    url = "https://github.com/lxgw/Fanmei/releases/download/v${finalAttrs.version}/Fanmei-Hei.ttf";
     hash = "sha256-sxdHWw/As8X67PBxdkDfb2+1KV1MLTCUDNmWJMs27l4=";
   };
 
   dontUnpack = true;
-
-  installPhase = ''
-    runHook preInstall
-
-    install -Dm644 $src $out/share/fonts/truetype/Fanmei-Hei.ttf
-
-    runHook postInstall
-  '';
+  # installFonts installs from the build directory, so stage the download
+  # under its final name first.
+  postPatch = "cp $src Fanmei-Hei.ttf";
+  nativeBuildInputs = [ installFonts ];
 
   passthru.updateScript = nix-update-script { };
 
@@ -40,11 +28,9 @@ stdenvNoCC.mkDerivation {
     homepage = "https://github.com/lxgw/Fanmei";
     license = lib.licenses.bsd0;
     platforms = lib.platforms.all;
-    # nixpkgs' meta.problems values are records carrying a message
-    # (pkgs/stdenv/generic/problems.nix); a bare boolean makes any access to
-    # meta.problems throw.
+    # Upstream repository is archived and no longer maintained.
     problems.deprecated = {
       message = "Upstream repository is archived and no longer maintained";
     };
   };
-}
+})
