@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 240
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
@@ -50,7 +50,7 @@ jobs:
             experimental-features = nix-command flakes
 
       - name: Set up Cachix
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18.0.0
         with:
           name: w1ngd1nga5ter
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}

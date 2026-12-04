@@ -24,6 +24,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   # Every published tag is \`v0.001-alpha.N.M\`, and nix-update rejects
   # pre-releases unless told to accept them.
   passthru.updateScript = nix-update-script {
+    # TODO: drop --version unstable once the first non-prerelease tag exists.
     extraArgs = [
       "--version"
       "unstable"

@@ -260,6 +260,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # Upstream tags every release, so the generic release-feed path works; the
   # flags are the same two the package needed when it consumed release assets.
   passthru.updateScript = nix-update-script {
+    # TODO: drop --version unstable once the first non-prerelease tag exists.
     extraArgs = [
       # releases.atom also lists rolling debug tags, which sort above every
       # v0.1.0-beta.N because a numeric segment outranks an alpha one.
