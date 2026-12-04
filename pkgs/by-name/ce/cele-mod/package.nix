@@ -28,13 +28,13 @@ in
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "cele-mod";
-  version = "1.3.1";
+  version = "1.4.0";
 
   src = fetchFromGitHub {
     owner = "std-microblock";
     repo = "CeleMod";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-+JFYmfH9AM1UDh3km7bl9jvK6kq8qJZlBjY8nRj1ik8=";
   };
 
   # The Cargo.toml/Cargo.lock of the tauri workspace live in the repo root;
@@ -42,7 +42,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   cargoRoot = ".";
   buildAndTestSubdir = "src-tauri";
   cargoDepsName = "cele-mod";
-  cargoHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+  cargoHash = "sha256-+JFYmfH9AM1UDh3km7bl9jvK6kq8qJZlBjY8nRj1ik8=";
 
   # v1.4.0 moved the frontend from src/celemod-ui/ up to the repository root:
   # package.json, pnpm-lock.yaml and pnpm-workspace.yaml now sit next to
@@ -53,7 +53,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     pname = "${finalAttrs.pname}-ui-deps";
     inherit (finalAttrs) version src;
     fetcherVersion = 4;
-    hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    hash = "sha256-+JFYmfH9AM1UDh3km7bl9jvK6kq8qJZlBjY8nRj1ik8=";
   };
 
   pnpmRoot = ".";

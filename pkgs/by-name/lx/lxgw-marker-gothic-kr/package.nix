@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "lxgw-marker-gothic-kr";
-  version = "1.001-fix.1";
+  version = "1.002";
 
   src = fetchurl {
     url = "https://github.com/lxgw/LxgwMarkerGothicKR/releases/download/v${finalAttrs.version}/LXGWMarkerGothicKR-Regular.ttf";
-    hash = "sha256-DnX0Z96cMhgqL+jHY/zKreW1YJ1DoX79ZlOv8+LS1W0=";
+    hash = "sha256-T/gPNLFnn9SoTq6dyq/10YFZmkap0nvmZbpdtUxImBA=";
   };
 
   dontUnpack = true;
