@@ -182,7 +182,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
     owner = "Aromatic05";
     repo = "we-layerd";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-rt7ZnrWm7C4j8PZuu29ureSvAC+e+67DYU+iiGiw80c=";
+    hash = "sha256-+Jqgi042fZVctklAiybH68k5N8XIwUPAHGTrhacXOiM=";
   };
 
   cargoLock.lockFile = ./Cargo.lock;
