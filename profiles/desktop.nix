@@ -8,6 +8,7 @@ lib.mkIf config.machine.profiles.desktop {
   machine.modules = {
     # Feature bundles
     desktop.enable = true;
+    canokey.enable = true;
     compat.enable = true;
     nixpak.enable = true;
 
