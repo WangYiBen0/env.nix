@@ -41,7 +41,24 @@ Directories are imported by `lib.scanNixFiles`, which loads every `.nix` file th
 | desktop      | `machine.modules.desktop.enable`      | Desktop session: plasma + niri, desktop apps, firewall exceptions |
 | font         | `machine.modules.font.enable`         | System fonts (Noto, Maple Mono, JetBrains Mono, …)                |
 | compat       | `machine.modules.compat.enable`       | nix-ld, flatpak, podman, Wine                                     |
+| canokey      | `machine.modules.canokey.enable`      | CanoKey Canary: pcscd, udev rules, smartcard tools                |
 | honk         | `services.honk-dae.enable` (plain NixOS module) | honk transparent proxy + doona web UI                  |
+
+#### canokey
+
+`machine.modules.canokey.enable` configures a CanoKey Canary (`20a0:42d4`)
+for all of its USB interfaces: FIDO2/U2F, PIV, OpenPGP, OATH and the WebUSB
+console. It starts `pcscd` because the three smart-card applets share one CCID
+interface and are unusable without it, and installs `pcsc-tools`, `opensc` and
+`libfido2` for `pcsc_scan`, `pkcs11-tool` and `fido2-token`.
+
+The udev rule deliberately does not copy upstream's `MODE=0666` for the WebUSB
+endpoint: that interface can erase and reflash the key, so it is restricted
+with `TAG+="uaccess"` to the user with the foreground session instead.
+
+The key's NFC coil is not a reader. There is no NFC controller in this
+machine, so the CanoKey is reachable over NFC only from a phone (or another
+NFC host); on the laptop it is USB-only.
 
 #### honk
 

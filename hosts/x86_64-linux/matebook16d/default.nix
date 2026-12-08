@@ -7,7 +7,9 @@ _: {
     ./home.nix
   ];
 
-  machine.profiles.desktop = true;
+  machine = {
+    profiles.desktop = true;
+  };
 
   networking.hostName = import ./hostname.nix;
   system.stateVersion = import ./state-version.nix;

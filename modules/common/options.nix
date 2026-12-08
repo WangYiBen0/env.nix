@@ -51,6 +51,7 @@
       deepseek-harness.enable = lib.mkEnableOption "deepseek-harness web UI service";
       system.enable = lib.mkEnableOption "base system settings (kernel, timezone, locale, boot)";
       services.enable = lib.mkEnableOption "base system services (audio, SSH, bluetooth, printing)";
+      canokey.enable = lib.mkEnableOption "CanoKey security key (pcscd, udev rules, smartcard tools)";
       packages.enable = lib.mkEnableOption "system and user packages";
       nix.enable = lib.mkEnableOption "nix settings, caches and garbage collection";
       shell.enable = lib.mkEnableOption "shell configuration (bash, fish, bat, eza, zellij)";
