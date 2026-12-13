@@ -26,14 +26,14 @@
 #     own version from package.json), so they are installed alongside bin/.
 stdenv.mkDerivation (finalAttrs: {
   pname = "dsh-tui";
-  version = "0.20.2";
+  version = "0.21.1";
 
   strictDeps = true;
   __structuredAttrs = true;
 
   src = fetchurl {
     url = "https://github.com/ccch1mneyyy/dsh-TUI/archive/v${finalAttrs.version}.tar.gz";
-    hash = "sha256-4n5WgJjRVejYNbscATZfS2U8tEQkrSm7IbHMbBhjIDk=";
+    hash = "sha256-O6z7Yr1cL8LKH3YflVd4I3xolrg4XYrEseTmw3vW8cM=";
   };
 
   nativeBuildInputs = [
