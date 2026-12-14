@@ -12,13 +12,13 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "miyu";
-  version = "2026.12.1-rc.1";
+  version = "2026.12.1-rc.3";
 
   src = fetchFromGitHub {
     owner = "miyu-agent";
     repo = "miyu";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-E5sPHKUvs6zO7Otk5X2LoWIj52brrgEdMsTuo4diAf0=";
+    hash = "sha256-nFn16YUi9kqM3rXUzwQI0UROR5XuhVGqJFbizcP/fQE=";
   };
 
   cargoHash = "sha256-NPjptLCxpMBaNUDokWGQ2PyRswVFNr2X8RFLpB7J+H4=";
@@ -34,9 +34,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # The test suite expects to reach live LLM endpoints.
   doCheck = false;
 
-  # Upstream's newest tag is a release candidate (v2026.12.1-rc.1), and
+  # Upstream's newest tag is a release candidate (v2026.12.1-rc.3), and
   # nix-update rejects pre-releases unless told otherwise:
-  #   VersionError: Found an unstable version v2026.12.1-rc.1, which is being
+  #   VersionError: Found an unstable version v2026.12.1-rc.3, which is being
   #   ignored. To update to unstable version, please use '--version=unstable'
   # nix-update-script expands to a nested nix-update invocation, so the flag
   # belongs here: the bot's outer command line cannot reach that inner run.
