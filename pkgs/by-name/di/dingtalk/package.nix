@@ -80,9 +80,9 @@ let
   };
 
   # macOS release: a universal .dmg wrapping DingTalkInstaller.pkg.
-  darwinVersion = "9.0.15";
-  darwinInstaller = "60835758";
-  darwinHash = "sha256-HdEPfjUQ0j0vhxz2XL2NirrdLGEOeJ2SSQLwh/SnB60=";
+  darwinVersion = "9.0.18";
+  darwinInstaller = "61061623";
+  darwinHash = "sha256-knS6RdI+S7RDZ7x0m+yn4tr+FnDCQnDjLeqpW+M09uk=";
   darwinSrc = fetchurl {
     url = "https://dtapp-pub.dingtalk.com/dingtalk-desktop/mac_dmg/Release/DingTalk_v${darwinVersion}-Installer_${darwinInstaller}_universal.dmg";
     hash = darwinHash;
