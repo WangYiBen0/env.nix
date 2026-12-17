@@ -33,7 +33,7 @@
   xdotool,
 }:
 let
-  # The C++ renderer that tag v0.3.0 pins as the
+  # The C++ renderer that tag v0.3.1 pins as the
   # third_party/wallpaper-engine-renderer submodule; upstream's own
   # package/nix/flake.nix references the same commit at the tag.
   rendererRev = "89dfcd86de2dc0ae537bc136046c5ed05733e7b7";
@@ -176,13 +176,13 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "we-layerd";
-  version = "0.3.0";
+  version = "0.3.1";
 
   src = fetchFromGitHub {
     owner = "Aromatic05";
     repo = "we-layerd";
     rev = "v${finalAttrs.version}";
-    hash = "sha256-s3Qdb1uas+vF0n/+UqUtxxwA1B3PegmQd7T//lcgkX0=";
+    hash = "sha256-eewi31ynWXVr8ypyfrMT1TrwC/ch4YMiPKCsXkXZHKs=";
   };
 
   cargoLock.lockFile = ./Cargo.lock;

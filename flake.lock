@@ -125,11 +125,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797373269,
-        "narHash": "sha256-5Og+4mbHuGrX19s/5ntO86OBRMoGaO3Rm5sBbbLqBY8=",
+        "lastModified": 1797438778,
+        "narHash": "sha256-mbHlb1/8oDg/lb7V5SRJZ2blbAl9HwAdBCp7hpIrHtI=",
         "owner": "WangYiBen0",
         "repo": "deepseek-harnix",
-        "rev": "7ef21fc8253541eef30a2091b7a06a798dd0eda7",
+        "rev": "0f47b9bde451ab602cc7e1a666bfa83e98724003",
         "type": "github"
       },
       "original": {
@@ -332,11 +332,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797325984,
-        "narHash": "sha256-cTVKmBOvF1OCVHmrzyO07SF9spRgq2PA5MAFFHXT/dk=",
+        "lastModified": 1797477434,
+        "narHash": "sha256-knK4sAt3ed1Tu1U8Cg0883y5srl/JXOf2To6jS3AIUk=",
         "owner": "SHORiN-KiWATA",
         "repo": "linuxqq-wayland-fix",
-        "rev": "af7df487ca2c31850c3a9b6e5da9f99ed50b0553",
+        "rev": "656474b14e2929f750c016272f2a1981ae32b16a",
         "type": "github"
       },
       "original": {
@@ -669,11 +669,11 @@
         "spotx-bash": "spotx-bash"
       },
       "locked": {
-        "lastModified": 1797343504,
-        "narHash": "sha256-a630hPxvlF5tfGRoB63JGPP+LEWQr8kUuK5WaAkIyh0=",
+        "lastModified": 1797455398,
+        "narHash": "sha256-bq1G8Z2iGfg+HwRBS/jFkdHBXRtVQSQodW25wk0KoEU=",
         "owner": "SpotX-Official",
         "repo": "SpotX-Nix",
-        "rev": "4430519b587e2c12dc63231614c2e2dd5a729f6f",
+        "rev": "cf97cad078fa4f23131aa002cb184fa0544a3df8",
         "type": "github"
       },
       "original": {
