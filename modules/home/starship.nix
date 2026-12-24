@@ -40,8 +40,8 @@ lib.mkIf config.machine.modules.starship.enable {
         git_branch = {
           style = "bg: cyan";
           symbol = "󰘬";
-          truncation_length = 12;
-          truncation_symbol = "";
+          truncation_length = 32;
+          truncation_symbol = "…";
           format = " 󰜥 [](bold fg:cyan)[$symbol $branch(:$remote_branch)](fg:black bg:cyan)[](bold fg:cyan)";
         };
 

@@ -12,6 +12,7 @@ lib.mkIf config.machine.modules.desktop.enable {
       bluetui
       libreoffice-qt
       miyu
+      dsh-go
       dsh-tui
       nemo-with-extensions
       osu-lazer-bin
