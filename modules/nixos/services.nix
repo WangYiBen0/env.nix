@@ -1,4 +1,5 @@
 {
+  pkgs,
   lib,
   config,
   ...
@@ -23,6 +24,10 @@ lib.mkIf config.machine.modules.services.enable {
     kmscon.enable = true;
 
     btrfs.autoScrub.enable = true;
+    usbmuxd = {
+      enable = true;
+      package = pkgs.usbmuxd2;
+    };
   };
 
   hardware.bluetooth.enable = true;
