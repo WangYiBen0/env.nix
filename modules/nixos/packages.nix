@@ -190,6 +190,7 @@ lib.mkIf config.machine.modules.packages.enable {
 
   environment.variables = {
     EDITOR = "nvim";
+    TERMINAL = "kitty";
   };
 
   programs = {

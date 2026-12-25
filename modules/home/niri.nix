@@ -154,6 +154,10 @@ lib.mkIf config.machine.modules.niri.enable {
           spawn = [ "fuzzel" ];
           _props.hotkey-overlay-title = "Run an Application: fuzzel";
         };
+        "Mod+E" = {
+          spawn = [ "nemo" ];
+          _props.hotkey-overlay-title = "Open File Explorer: nemo";
+        };
         "Super+Alt+L" = {
           spawn = [ "swaylock" ];
           _props.hotkey-overlay-title = "Lock the Screen: swaylock";
