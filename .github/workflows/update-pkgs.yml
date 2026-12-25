@@ -316,7 +316,7 @@ jobs:
       - name: Generate GitHub App Token
         id: app-token
         if: steps.lock.outputs.updated == 'true' || steps.pkgs.outputs.updated != ''
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
