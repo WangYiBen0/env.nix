@@ -1,6 +1,18 @@
 { config, lib, ... }:
 
 lib.mkIf config.machine.modules.kitty.enable {
+  # nvim.desktop (from Neovim) has `Terminal=true`: the desktop entry launches
+  # `nvim` directly and relies on the desktop environment to wrap it in a
+  # terminal. GLib/GIO (used by Nemo) only knows xdg-terminal-exec and a short
+  # hard-coded list of terminals that does not include kitty, so without this
+  # `gio launch nvim.desktop file` fails with "Unable to find terminal required
+  # for application" and double-clicking a text file in Nemo does nothing.
+  # Register kitty through the XDG default-terminal spec instead.
+  xdg.terminal-exec = {
+    enable = true;
+    settings.default = [ "kitty.desktop" ];
+  };
+
   # Kitty 配置，Inspired by end-4
   programs.kitty = {
     enable = true;
