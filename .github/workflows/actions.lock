@@ -11,6 +11,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'cachix/cachix-action@v18.0.0'
         - 'determinatesystems/nix-installer-action@v23'
+    '.github/workflows/dependabot-auto-merge.yml': []
     '.github/workflows/push-cache.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/cachix-action@v18.0.0'

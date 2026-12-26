@@ -1,0 +1,40 @@
+name: Dependabot auto-merge
+
+# Dependabot owns the weekly action-pin pull request, but it does not enable
+# auto-merge itself, and update-pkgs.yml only turns auto-merge on for its own
+# bot/update-pkgs-* branch. Without this workflow the Dependabot pull request
+# sits green with no autoMergeRequest until someone merges it by hand.
+#
+# pull_request_target runs in the base repository context (never checks out or
+# executes the pull request's code), so the job gets the write token it needs
+# to request auto-merge even though Dependabot pull requests normally receive
+# a read-only token on `pull_request`. synchronize matters as well: a
+# Dependabot rebase force-pushes the branch, and re-arming auto-merge keeps the
+# merge request alive until the required checks pass on the new head commit.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable-auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+          if [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = "true" ]; then
+            echo "auto-merge is already enabled for $PR_URL"
+            exit 0
+          fi
+          # Rebase is the only merge method the repository's linear-history rule
+          # allows; the required checks still gate the actual merge.
+          gh pr merge "$PR_URL" --auto --rebase
