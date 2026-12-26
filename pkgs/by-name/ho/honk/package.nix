@@ -9,8 +9,9 @@
   git,
   linkFarm,
   llvmPackages,
-  nix-update-script,
+  nix-update,
   pkg-config,
+  writeShellScript,
   zlib,
 }:
 
@@ -277,18 +278,45 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   # Upstream tags every release, so the generic release-feed path works; the
   # flags are the same two the package needed when it consumed release assets.
-  passthru.updateScript = nix-update-script {
-    # TODO: drop --version unstable once the first non-prerelease tag exists.
-    extraArgs = [
-      # releases.atom also lists rolling debug tags, which sort above every
-      # v0.1.0-beta.N because a numeric segment outranks an alpha one.
-      "--version-regex"
-      "v?([0-9.]+(?:-[a-z]+\\.[0-9.]+)*)"
-      # Every published tag so far is a pre-release.
-      "--version"
-      "unstable"
-    ];
-  };
+  # It is wrapped because the eBPF subcrate has its own Cargo.lock, which
+  # nix-update does not know to copy: beta.8 bumped anyhow to 1.0.105 there
+  # while ./ebpf-Cargo.lock stayed on 1.0.104, so the post-bump build failed
+  # with "failed to select a version ... locked to 1.0.105". Bump the source
+  # first with --src-only, sync the lockfile from that source, then let
+  # nix-update update the main Cargo.lock and outputHashes against a vendor
+  # directory that now matches.
+  passthru.updateScript = writeShellScript "update-honk" ''
+    set -euo pipefail
+
+    expr=pkgs/by-name/ho/honk/package.nix
+    [ -f "$expr" ] || { echo "run this from the flake root" >&2; exit 1; }
+
+    old_version=$(nix eval --raw .#packages.x86_64-linux.honk.version)
+
+    # releases.atom also lists rolling debug tags, which sort above every
+    # v0.1.0-beta.N because a numeric segment outranks an alpha one.
+    # TODO: drop --version unstable once the first non-prerelease tag exists;
+    # every published tag so far is a pre-release.
+    ${nix-update}/bin/nix-update --flake honk \
+      --version-regex 'v?([0-9.]+(?:-[a-z]+\.[0-9.]+)*)' \
+      --version unstable \
+      --src-only
+
+    new_version=$(nix eval --raw .#packages.x86_64-linux.honk.version)
+    if [ "$new_version" = "$old_version" ]; then
+      exit 0
+    fi
+
+    # upstream's source tarball contains the eBPF crate lockfile; keep the
+    # Nix-side vendor input in sync with the tree cargo --locked will build.
+    src=$(nix build --no-link --print-out-paths .#packages.x86_64-linux.honk.src)
+    tar -xOf "$src" "honk-$new_version/crates/honk-ebpf/Cargo.lock" \
+      > pkgs/by-name/ho/honk/ebpf-Cargo.lock
+
+    # --version skip keeps update_hash true without re-fetching the release:
+    # this run only regenerates Cargo.lock and refreshes outputHashes.
+    ${nix-update}/bin/nix-update --flake honk --version skip --no-src
+  '';
 
   meta = {
     description = "eBPF transparent proxy engine with the doona native API";
