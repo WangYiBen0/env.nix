@@ -2,7 +2,7 @@
   lib,
   stdenv,
   fetchurl,
-  rustPlatform,
+  rustPackages_1_100,
   bpf-linker,
   clang,
   cmake,
@@ -19,25 +19,32 @@
 #     manifest, so feature names must be qualified with the crate that owns
 #     them: `honk-core/ebpf,honk-core/native-api` is the set the NixOS module
 #     needs (real eBPF backend plus the control plane doona talks to).
-#   * The eBPF object is a nested cross-build: crates/honk-ebpf pins its own
+#   * The eBPF objects are a nested cross-build: crates/honk-ebpf pins its own
 #     toolchain in rust-toolchain.toml (currently nightly-2026-10-20) because
 #     it needs -Zbuild-std=core for bpfel-unknown-none. That toolchain is
-#     honoured as-is instead of being swapped for nixpkgs' rustc: build.rs
-#     compares the channel string against the prebuilt object's freshness
-#     marker, so rewriting one without the other makes every build treat the
-#     object as stale and shell out to rustup, which the sandbox does not have.
-#   * Because the object cannot be produced by honk-core's build.rs, it is
-#     built here first with that pinned nightly and handed over through the
-#     documented fallback path (target/honk-core.o plus a .toolchain marker).
+#     honoured as-is instead of being swapped for nixpkgs' rustc: as of beta.8
+#     ci/ebpf-objects.sh stamps each object with a receipt binding the channel
+#     string and input hashes, so rewriting one without the other makes every
+#     build treat the object as stale and shell out to rustup, which the
+#     sandbox does not have.
+#   * Because the objects cannot be produced by honk-core's build.rs (it calls
+#     ci/ebpf-objects.sh, which spawns `cargo +channel`), they are built here
+#     first with that pinned nightly and handed over through
+#     HONK_EBPF_PREBUILT_DIR, which the script verifies against its receipts.
 #   * doona is served from pkgs.doona by the NixOS module
 #     (experimental.native_api.ui), so the `native-ui` feature — which would
 #     embed a copy at build time from HONK_DOONA_DIR — is deliberately off.
+#   * The root workspace pins its own stable Rust in rust-toolchain.toml
+#     (currently 1.100.0); beta.8 relies on `Once: Default`, which nixpkgs'
+#     default 1.99.1 does not provide, so the matching nixpkgs package set is
+#     used for the workspace build.
 let
-  version = "0.1.0-beta.7";
+  inherit (rustPackages_1_100) rustPlatform;
 
-  # crates/honk-ebpf pins the nightly that compiles the eBPF object; keep both
-  # halves of the pin together.
-  nightlyChannel = "nightly-2026-10-20";
+  version = "0.1.0-beta.8";
+
+  # crates/honk-ebpf pins the nightly that compiles the eBPF objects; keep the
+  # date in step with rust-toolchain.toml in that crate.
   nightlyDate = "2026-10-20";
 
   rustNightly = fetchurl {
@@ -55,13 +62,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   src = fetchurl {
     url = "https://github.com/daeuniverse/honk/archive/v${finalAttrs.version}.tar.gz";
-    hash = "sha256-CyYrICG43i8r9pNZ4RhMbY8nmlXz0HbMms/ZTQXxlOk=";
+    hash = "sha256-RzO2hA1tKN7IXYhC4mmvChZS+M573QxpNDTijCUDlkc=";
   };
   cargoDeps = rustPlatform.importCargoLock {
     lockFile = ./Cargo.lock;
     outputHashes = {
       "boring-sys-5.2.0" = "sha256-VG0POjZdA2JazFt1jFe4UfdO01Pw7E1EC/7u8fOmfBs=";
-      "quinn-0.11.12" = "sha256-86/NY/NkN5F2omHPusN/GddwhUDfYEX8SsTCqztLwr0=";
+      "octets-0.3.7" = "sha256-J91ton+HOjZKh9NOia3n5HYd3cpM1gcLMtIgRI9tqJs=";
     };
   };
 
@@ -115,11 +122,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
       ]
   );
 
-  # The eBPF object cannot come from honk-core's build.rs: that script spawns
-  # a nested `cargo +channel` build, which presumes rustup. Build the object up
-  # front with the pinned nightly and hand it to build.rs through its
-  # documented fallback path `target/honk-core.o` plus the `honk-core.toolchain`
-  # freshness marker.
+  # The eBPF objects cannot come from honk-core's build.rs: ci/ebpf-objects.sh
+  # invokes `cargo +channel`, which presumes rustup. Build them up front with
+  # the pinned nightly and hand them to honk-core's embed run through
+  # HONK_EBPF_PREBUILT_DIR, which skips its own rebuild and verifies receipts.
   ebpfObject = stdenv.mkDerivation {
     pname = "honk-ebpf-object";
     inherit (finalAttrs) version src;
@@ -139,9 +145,11 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
       toolchain="$PWD/toolchain"
       # The installers carry a /usr/bin/env shebang, which the sandbox lacks;
-      # invoke them through stdenv's shell explicitly.
+      # invoke them through stdenv's shell explicitly. llvm-tools supplies the
+      # llvm-objcopy the script uses to shrink the host object, matching the
+      # components listed in rust-toolchain.toml.
       bash rust-nightly-*/install.sh --prefix="$toolchain" \
-        --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu \
+        --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu,llvm-tools-preview \
         --disable-ldconfig
       (cd rust-src-nightly* && bash ./install.sh --prefix="$toolchain" --disable-ldconfig)
 
@@ -166,7 +174,24 @@ rustPlatform.buildRustPackage (finalAttrs: {
         fi
       ' sh {} "$(cat "$NIX_CC"/nix-support/dynamic-linker)" "$toolchainRpath" \;
 
-      export PATH="$toolchain/bin:$PATH"
+      # ci/ebpf-objects.sh calls `cargo +channel` and `rustc +channel`; there
+      # is no rustup here, so shim both to strip the selector and force cargo
+      # offline. The wrapper config below supplies the vendored sources.
+      shim="$PWD/shim"
+      mkdir -p "$shim"
+      cat > "$shim/cargo" <<EOF
+      #!/bin/sh
+      [ "\''${1#+}" = "\$1" ] || shift
+      exec "$toolchain/bin/cargo" --offline "\$@"
+      EOF
+      cat > "$shim/rustc" <<EOF
+      #!/bin/sh
+      [ "\''${1#+}" = "\$1" ] || shift
+      exec "$toolchain/bin/rustc" "\$@"
+      EOF
+      chmod +x "$shim/cargo" "$shim/rustc"
+
+      export PATH="$shim:$toolchain/bin:$PATH"
       export CARGO_HOME="$PWD/cargo-home"
       mkdir -p "$CARGO_HOME"
       cat > "$CARGO_HOME/config.toml" <<EOF
@@ -176,24 +201,26 @@ rustPlatform.buildRustPackage (finalAttrs: {
       directory = "${finalAttrs.mergedEbpfVendor}"
       EOF
 
+      # honk-core/ebpf enables legacy-tc, so the prebuilt set must include the
+      # legacy honk-ebpf object alongside honk-host and honk-tun.
       # The crate's own .cargo/config.toml supplies the BTF-generating
       # bpf-linker invocation; RUSTFLAGS is deliberately left untouched.
-      cd source/crates/honk-ebpf
-      cargo build --release --locked --offline \
-        --target bpfel-unknown-none -Zbuild-std=core
+      cd source
+      sh ci/ebpf-objects.sh build legacy-tc
 
       runHook postBuild
     '';
 
     installPhase = ''
       runHook preInstall
-      install -Dm644 target/bpfel-unknown-none/release/honk-ebpf "$out/honk-ebpf"
+      install -d "$out"
+      cp -r crates/honk-ebpf/target/bpfel-unknown-none/release/prebuilt/. "$out/"
       runHook postInstall
     '';
 
     nativeBuildInputs = [ bpf-linker ];
 
-    # Stripping would destroy the .BTF section build.rs verifies.
+    # Stripping would destroy the .BTF section the receipts verify.
     dontStrip = true;
   };
   # cmake is here only so boring-sys's build script can drive BoringSSL;
@@ -212,23 +239,14 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # boring-sys runs bindgen against BoringSSL headers at build time.
   env.LIBCLANG_PATH = lib.makeLibraryPath [ llvmPackages.libclang.lib ];
 
+  # honk-core's build.rs runs ci/ebpf-objects.sh embed, which verifies the
+  # objects and their receipts under this directory and skips rebuilding.
+  env.HONK_EBPF_PREBUILT_DIR = finalAttrs.ebpfObject;
+
   cargoBuildFlags = [
     "--features"
     "honk-core/ebpf,honk-core/native-api"
   ];
-
-  preBuild = ''
-    mkdir -p target
-    install -Dm644 ${finalAttrs.ebpfObject}/honk-ebpf target/honk-core.o
-    # build.rs validates the prebuilt object via `obj.with_extension("toolchain")`,
-    # which REPLACES the .o extension — so the marker must be
-    # `honk-core.toolchain`, not `honk-core.o.toolchain`. On a mismatch it
-    # concludes the object is stale and shells out to `cargo +${nightlyChannel}`
-    # to rebuild it, which cannot work in the sandbox (no rustup). The touch
-    # also keeps the object newer than the sources so mtime staleness passes.
-    printf '%s' "${nightlyChannel}" > target/honk-core.toolchain
-    touch target/honk-core.o target/honk-core.toolchain
-  '';
 
   # Upstream tests expect network access and a live kernel.
   doCheck = false;
