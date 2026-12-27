@@ -153,6 +153,8 @@ lib.mkIf config.machine.modules.packages.enable {
 
     # ── Desktop applications ───────────────────────────────────────────
     obs-studio
+    qbittorrent-enhanced
+    creamlinux
 
     # ── Compilers and languages ────────────────────────────────────────
     gcc
@@ -165,13 +167,7 @@ lib.mkIf config.machine.modules.packages.enable {
     rustfmt
     python3
     texliveFull
-    # graalvm-oracle-25's installCheck canary (jshell) segfaults with exit
-    # 139 both locally and on GitHub runners on nixpkgs' 25.0.3 build —
-    # skip it until upstream fixes the check, to keep builds and the CI
-    # closure alive.
-    (graalvmPackages.graalvm-oracle.overrideAttrs (_: {
-      doInstallCheck = false;
-    }))
+    graalvmPackages.graalvm-oracle
 
     # ── Nix tooling ────────────────────────────────────────────────────
     comma
