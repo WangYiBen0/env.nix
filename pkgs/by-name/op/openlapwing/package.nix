@@ -15,15 +15,15 @@
 #   * Upstream Makefile compiles ./cmd/server into bin/lapwing and stamps
 #     internal/server.{Version,Commit,BuildTime,ReleaseRepo} via -ldflags.
 let
-  version = "0.1.16-unstable-2026-12-20";
-  rev = "583fc7e5e08b685fb8ae622b1503bce3e93a7f28";
+  version = "0.1.19-unstable-2026-12-24";
+  rev = "35c2f1fca983516adea873de478166f91f89bdcc";
   shortRev = builtins.substring 0 7 rev;
 
   src = fetchFromGitHub {
     owner = "open-free-llm-api";
     repo = "openlapwing";
     inherit rev;
-    hash = "sha256-2fXXNLV/rliccmYb0Tu2GSF+beKBJEJIfu0GHKMSITk=";
+    hash = "sha256-7g5j3/z7mhvvQxwZ/imexk86+PFvsi3XBJazQYuHFkM=";
   };
 
   frontend = buildNpmPackage {
