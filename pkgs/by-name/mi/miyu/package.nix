@@ -58,11 +58,11 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "miyu";
-  version = "2026.12.7";
+  version = "2026.12.8";
 
   src = fetchurl {
     url = "https://github.com/miyu-agent/miyu/archive/refs/tags/v${finalAttrs.version}.tar.gz";
-    hash = "sha256-+FZOSdyLI7bd5zXBdNw8ASbSBZljH32JsLXj06autdU=";
+    hash = "sha256-vpWtGn/K84vEvXWETXqmfT+VbEeXr0f1RZOplu6NXpw=";
   };
 
   cargoRoot = ".";
