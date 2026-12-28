@@ -11,18 +11,17 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'cachix/cachix-action@v18.0.0'
         - 'determinatesystems/nix-installer-action@v23'
-    '.github/workflows/dependabot-auto-merge.yml': []
+    '.github/workflows/dependabot-update-pkgs.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/create-github-app-token@v3.5.0'
+        - 'cachix/cachix-action@v18.0.0'
+        - 'determinatesystems/nix-installer-action@v23'
     '.github/workflows/push-cache.yml':
         - 'actions/checkout@v7.0.1'
         - 'cachix/cachix-action@v18.0.0'
         - 'determinatesystems/nix-installer-action@v23'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
-        - 'cachix/cachix-action@v18.0.0'
-        - 'determinatesystems/nix-installer-action@v23'
-    '.github/workflows/update-pkgs.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.5.0'
         - 'cachix/cachix-action@v18.0.0'
         - 'determinatesystems/nix-installer-action@v23'
 dependencies:

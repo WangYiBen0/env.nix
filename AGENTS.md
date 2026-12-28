@@ -114,16 +114,26 @@ nix eval --impure --json --expr '
 and pushes built packages to Cachix on `main`.
 `.github/workflows/closures.yml` — builds full system/home closures; only on
 `main` or with the `build-closures` label.
-`.github/workflows/update-pkgs.yml` — daily bot run: bumps `flake.lock`, runs
-`nix-update` over every in-repo package, repairs fetch hashes, opens one PR and
-enables auto-merge.
+`.github/workflows/dependabot-update-pkgs.yml` — runs when Dependabot opens or
+updates its actions PR (or on `workflow_dispatch`): bumps `flake.lock`, runs
+`nix-update` over every in-repo package, repairs fetch hashes, appends the
+result to the Dependabot PR branch (or opens the `bot/update-pkgs-<base>` PR on
+dispatch), builds updated packages and enables auto-merge.
 
 ### update-pkgs quirks (read before touching the workflow)
 
-- **Nothing is committed until the pull-request step.** That step resets to the
-  run's base commit and commits everything as one `chore: update ...` commit,
-  which also becomes the PR title. Do not add intermediate `git commit` calls:
-  committing rewrites the git tree and re-keys the flake source mid-run.
+- **Nothing is committed until the publish step.** On `workflow_dispatch` that
+  step resets to the run's base commit and commits everything as one
+  `chore: update ...` commit, which also becomes the PR title; on a Dependabot
+  PR it appends the same single commit to the existing branch. Do not add
+  intermediate `git commit` calls: committing rewrites the git tree and re-keys
+  the flake source mid-run.
+- **The workflow is triggered by `workflow_run` on `CI`, gated on the
+  Dependabot actor and branch.** Dependabot-triggered `pull_request` runs get
+  no Actions secrets (and `pull_request_target` is avoided so no special base
+  context is needed), while `workflow_run` gets normal secrets from the
+  default branch once the PR's CI run completes. The gate also skips the CI run
+  triggered by the App push made by this workflow, which would otherwise loop.
 - **Change detection is per package directory**, because nothing is committed
   between packages. A tree-wide `git diff` would flag every package after the
   first.
