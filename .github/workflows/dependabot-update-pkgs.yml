@@ -1,9 +1,22 @@
 name: Update pkgs
 
 on:
-  schedule:
-    # Daily, 00:00 UTC
-    - cron: "0 0 * * *"
+  # Dependabot's weekly actions PR is also the package-update run: the workflow
+  # pushes the flake.lock/package updates onto the Dependabot branch, builds
+  # the updated packages and enables auto-merge on that same PR. One PR then
+  # carries every dependency bump.
+  #
+  # `workflow_run` after CI rather than `pull_request` or `pull_request_target`:
+  # a Dependabot-triggered workflow is treated like a fork PR (no Actions
+  # secrets, read-only GITHUB_TOKEN), and using `pull_request_target` would run
+  # the workflow in the base branch context with secrets. `workflow_run` gives
+  # this workflow normal secrets from the default branch without any repository
+  # setting, once the PR's CI run has finished. Its job condition below still
+  # limits it to in-repo Dependabot PRs and skips the CI run triggered by the
+  # App push made by this workflow (which would otherwise loop).
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +29,15 @@ concurrency:
 
 jobs:
   update:
+    # `workflow_run.actor` is who triggered the CI run: `dependabot[bot]` when
+    # it opens or updates its PR, but this workflow's own App when the commit
+    # pushed below produces a new CI run.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       startsWith(github.event.workflow_run.head_branch, 'dependabot/'))
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -23,7 +45,41 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.ref_name }}
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_branch || github.ref_name }}
+          repository: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name || github.repository }}
+
+      - name: Determine target branches
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          PR_BASE: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # The PR branch already exists; updates are appended to it.
+            base_branch="${PR_BASE:-$DEFAULT_BRANCH}"
+            checkout_branch="$PR_BRANCH"
+            target_branch="$PR_BRANCH"
+          else
+            # `main` is protected, so a dispatch run publishes to the bot branch.
+            base_branch="$REF_NAME"
+            checkout_branch="$REF_NAME"
+            target_branch="bot/update-pkgs-$base_branch"
+          fi
+          {
+            echo "base_branch=$base_branch"
+            echo "checkout_branch=$checkout_branch"
+            echo "target_branch=$target_branch"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Generate GitHub App Token
+        id: app-token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
@@ -41,13 +97,16 @@ jobs:
           extraPullNames: nix-community,catppuccin,niri,nixpkgs-python
 
       - name: Config git
+        env:
+          CHECKOUT_BRANCH: ${{ steps.target.outputs.checkout_branch }}
         run: |
-          git checkout -B ${{ github.ref_name }}
+          git checkout -B "$CHECKOUT_BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # The commit the run started from. Every step below leaves its work
-          # uncommitted and the pull-request step squashes the lot into the one
-          # `chore: update ...` commit, so this is what it resets to.
+          # uncommitted and the publish step squashes the lot into the one
+          # `chore: update ...` commit (reset to this first on dispatch, added
+          # on top of the Dependabot PR head otherwise).
           echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       # Shared by the hash-repair and update steps: every package defined in
@@ -90,8 +149,8 @@ jobs:
           )
           EOF
 
-      # Nothing is committed here: the pull-request step squashes every change
-      # of this run into the single `chore: update ...` commit. That also keeps
+      # Nothing is committed here: the publish step squashes every change of
+      # this run into the single `chore: update ...` commit. That also keeps
       # the flake source path stable for the whole run — committing rewrites
       # the git tree, which re-keys it mid-run.
       - name: Update flake inputs
@@ -213,7 +272,7 @@ jobs:
               if [ "$success" != 1 ]; then
                 # Fail at the package that broke, not at the end. Continuing
                 # would hide which package is actually broken behind a summary
-                # line, and every later step (the hash repair, the PR, the
+                # line, and every later step (the hash repair, the publish, the
                 # auto-merge) would run on a tree that is already known bad.
                 echo "::error title=nix-update failed::nix-update failed for $pkg"
                 git checkout -- "$(dirname "$file")" 2>/dev/null || true
@@ -313,34 +372,30 @@ jobs:
 
           nix develop --command bash "$RUNNER_TEMP/repair-hashes.sh" "${{ steps.pkgs.outputs.updated }}"
 
-      - name: Generate GitHub App Token
-        id: app-token
-        if: steps.lock.outputs.updated == 'true' || steps.pkgs.outputs.updated != ''
-        uses: actions/create-github-app-token@v3.5.0
-        with:
-          client-id: ${{ vars.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
-
-      # `main` is protected, so a push to it is rejected: the bot publishes its
-      # work as a pull request and turns on auto-merge further down.
-      #
       # Every earlier step left its work uncommitted on purpose, so this is
-      # where the whole run becomes exactly one commit. Resetting to the base
-      # commit first means a re-run over an existing bot branch does not stack
-      # commits on top of the previous run.
-      - name: Open a pull request
+      # where the whole run becomes exactly one commit.
+      #
+      # On a Dependabot PR the commit is pushed straight onto the Dependabot
+      # branch, so the existing PR carries the package updates as well. On
+      # workflow_dispatch the work goes to `bot/update-pkgs-<base>` and a pull
+      # request is opened or updated: `main` is protected, so a push to it is
+      # rejected. Resetting to the base commit first means a re-run over an
+      # existing bot branch does not stack commits on top of the previous run.
+      - name: Publish updates
         id: pr
         if: steps.lock.outputs.updated == 'true' || steps.pkgs.outputs.updated != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          BASE_BRANCH: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_BRANCH: ${{ steps.target.outputs.base_branch }}
+          TARGET_BRANCH: ${{ steps.target.outputs.target_branch }}
           LOCK_UPDATED: ${{ steps.lock.outputs.updated }}
           PKGS_UPDATED: ${{ steps.pkgs.outputs.updated }}
         run: |
           set -euo pipefail
           # Set by "Config git". Fail loudly instead of resetting to nothing.
           : "${base_sha:?base_sha is not set; the Config git step must export it}"
-          branch=bot/update-pkgs-${BASE_BRANCH}
+          branch="$TARGET_BRANCH"
 
           # `chore: update flake.lock, pkg-a, pkg-b` — the lock entry only
           # when flake.lock actually moved.
@@ -364,6 +419,26 @@ jobs:
           message="chore: update $subject"
           echo "commit message: $message"
 
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if [ "$EVENT_NAME" = "workflow_run" ]; then
+            # Dependabot's own commit stays; append ours and fast-forward the
+            # PR branch. No force push: if the branch moved since checkout the
+            # run should fail rather than discard someone else's commit.
+            git checkout -B "$branch"
+            git add --all
+            if git diff --cached --quiet; then
+              echo "no package changes to add to $branch"
+              echo "branch=$branch" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git commit --message "$message"
+            git push origin "HEAD:refs/heads/$branch"
+            echo "appended $message to $branch"
+            echo "branch=$branch" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           # Branch first, then commit: resetting moves the branch it is run on,
           # and that branch is still the protected one at this point.
           git checkout -B "$branch"
@@ -375,7 +450,6 @@ jobs:
           fi
           git commit --message "$message"
 
-          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin "$branch"
 
           if [ "$(gh pr list --head "$branch" --state open --json number --jq 'length')" = 0 ]; then
@@ -428,18 +502,21 @@ jobs:
           done
 
       # Auto-merge, scoped to this bot's own pull request: the call lives in
-      # this workflow, so no other pull request can reach it. The ruleset wants
-      # no approving review, so once the required `checks` run on the head
-      # commit passes, nothing is left waiting on a human.
+      # this workflow, so no other pull request can reach it. On a Dependabot
+      # PR it runs even when there was nothing to update (the actions bump
+      # still needs merging); on workflow_dispatch it only runs when a bot PR
+      # was opened or updated. The ruleset wants no approving review, so once
+      # the required `checks` run on the head commit passes, nothing is left
+      # waiting on a human.
       - name: Enable auto-merge
-        if: steps.pr.outputs.branch != ''
+        if: github.event_name == 'workflow_run' || steps.lock.outputs.updated == 'true' || steps.pkgs.outputs.updated != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          BRANCH: ${{ steps.pr.outputs.branch }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number || steps.target.outputs.target_branch }}
         run: |
           set -euo pipefail
-          if [ "$(gh pr view "$BRANCH" --json autoMergeRequest --jq '.autoMergeRequest != null')" = "true" ]; then
-            echo "auto-merge is already enabled for $BRANCH"
+          if [ "$(gh pr view "$PR" --json autoMergeRequest --jq '.autoMergeRequest != null')" = "true" ]; then
+            echo "auto-merge is already enabled for $PR"
             exit 0
           fi
-          gh pr merge "$BRANCH" --auto --rebase
+          gh pr merge "$PR" --auto --rebase
