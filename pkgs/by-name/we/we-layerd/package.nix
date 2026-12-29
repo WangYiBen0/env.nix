@@ -185,7 +185,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     hash = "sha256-AcaRRz5qd0lL0OyChIZwFrsq5VwwLYoEskGbmX21ZlE=";
   };
 
-  cargoLock.lockFile = ./Cargo.lock;
+  # Prefixed (not `Cargo.lock`) so GitHub's dependency graph does not treat this
+  # Nix vendor input as a standalone Rust project and open Dependabot alerts.
+  cargoLock.lockFile = ./we-layerd-Cargo.lock;
 
   cargoBuildFlags = [
     "-p"

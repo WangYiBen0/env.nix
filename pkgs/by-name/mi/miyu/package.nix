@@ -77,7 +77,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
     "miyu-watchdog"
     "--bins"
   ];
-  cargoLock.lockFile = ./Cargo.lock;
+  # Prefixed (not `Cargo.lock`) so GitHub's dependency graph does not treat this
+  # Nix vendor input as a standalone Rust project and open Dependabot alerts.
+  cargoLock.lockFile = ./miyu-Cargo.lock;
 
   # nixpkgs' cargo setup hook forces rusqlite and zstd-sys through pkg-config
   # (LIBSQLITE3_SYS_USE_PKG_CONFIG / ZSTD_SYS_USE_PKG_CONFIG) so builds link
