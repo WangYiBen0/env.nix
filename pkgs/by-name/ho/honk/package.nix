@@ -65,8 +65,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     url = "https://github.com/daeuniverse/honk/archive/v${finalAttrs.version}.tar.gz";
     hash = "sha256-RzO2hA1tKN7IXYhC4mmvChZS+M573QxpNDTijCUDlkc=";
   };
+  # Prefixed (not `Cargo.lock`) so GitHub's dependency graph does not treat this
+  # Nix vendor input as a standalone Rust project and open Dependabot alerts.
   cargoDeps = rustPlatform.importCargoLock {
-    lockFile = ./Cargo.lock;
+    lockFile = ./honk-Cargo.lock;
     outputHashes = {
       "boring-sys-5.2.0" = "sha256-VG0POjZdA2JazFt1jFe4UfdO01Pw7E1EC/7u8fOmfBs=";
       "octets-0.3.7" = "sha256-J91ton+HOjZKh9NOia3n5HYd3cpM1gcLMtIgRI9tqJs=";

@@ -200,3 +200,9 @@ clean tree, and fix the package (or its update script), not the workflow.
 - **`unfree` is allowed** (`allowUnfree = true` in `outputs/default.nix` and
   `NIXPKGS_ALLOW_UNFREE=1` in CI), but a new unfree package still needs the
   licence in `meta`.
+- **Never name a checked-in Cargo lockfile `Cargo.lock`.** GitHub's dependency
+  graph scans any file with that exact basename as a standalone Rust manifest
+  and opens Dependabot alerts even without a `Cargo.toml`. Prefix the Nix
+  vendor inputs instead (`we-layerd-Cargo.lock`, `ebpf-Cargo.lock`);
+  `importCargoLock` and `nix-update` follow the `lockFile` path regardless of
+  its basename.

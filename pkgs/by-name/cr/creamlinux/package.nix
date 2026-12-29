@@ -73,8 +73,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
     chmod -R u+w placeholder
   '';
 
+  # Prefixed (not `Cargo.lock`) so GitHub's dependency graph does not treat this
+  # Nix vendor input as a standalone Rust project and open Dependabot alerts.
   cargoLock = {
-    lockFile = ./Cargo.lock;
+    lockFile = ./creamlinux-Cargo.lock;
     allowBuiltinFetchGit = true;
   };
 
