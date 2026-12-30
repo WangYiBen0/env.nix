@@ -127,7 +127,7 @@ lib.mkIf config.machine.modules.packages.enable {
     jq
     yq-go
     jc # command output -> JSON
-    sad
+    sd
     chafa
     hyperfine
     tealdeer
