@@ -14,7 +14,7 @@ updates:
     schedule:
       # Weekly rather than daily: actions rarely move, and every bump is
       # "this is the code my workflows now run" and deserves a look.
-      interval: "weekly"
+      interval: "daily"
     # One pull request for all of them. Separately, each bump invalidates
     # actions.lock for the others and they conflict.
     groups:
